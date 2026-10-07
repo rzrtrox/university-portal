@@ -64,63 +64,6 @@
         padding: 0;
     }
 
-    html {
-        scroll-behavior: smooth;
-    }
-
-    body {
-        font-family: var(--font);
-        background-color: var(--bg-base);
-        color: var(--text-primary);
-        line-height: 1.7;
-        min-height: 100vh;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        padding-bottom: 0;
-        position: relative;
-        overflow-x: hidden;
-        font-size: var(--text-base);
-        font-weight: var(--weight-medium);
-    }
-
-    body::before {
-        content: '';
-        position: fixed;
-        top: -20%;
-        left: -10%;
-        width: 60%;
-        height: 60%;
-        background: var(--radial-glow-purple);
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    body::after {
-        content: '';
-        position: fixed;
-        bottom: -20%;
-        right: -5%;
-        width: 50%;
-        height: 50%;
-        background: var(--radial-glow-gold);
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    ::-webkit-scrollbar {
-        width: 4px;
-        height: 4px;
-    }
-    ::-webkit-scrollbar-track {
-        background: var(--bg-base);
-    }
-    ::-webkit-scrollbar-thumb {
-        background: #2A3040;
-        border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-        background: #3A4255;
-    }
 
     .app-layout {
         display: grid;
@@ -145,6 +88,7 @@
     .app-layout {
         grid-template-columns: 1fr;
         padding: 0 12px 2rem;
+        
     }
 
     .sidebar-left,
@@ -152,16 +96,7 @@
         display: none;
     }
 }
- @media (max-width: 380px) {
-      .app-layout {
-        grid-template-columns: 1fr;
-        padding: 0 12px 2rem;
-    }
 
-    .sidebar-left{
-        display: none;
-    }
- }
 
 
     .section-header {
@@ -360,6 +295,7 @@
 
     .main-content {
         min-width: 0;
+    width: 100%; /* ADD THIS */
     }
 
     .feed-section {
@@ -458,28 +394,6 @@
         margin-bottom: 0.5rem;
         transition: var(--tr-med);
         position: relative;
-    }
-
-    .post-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, var(--accent-purple), transparent 40%);
-        border-radius: var(--radius-md) var(--radius-md) 0 0;
-        opacity: 0;
-        transition: var(--tr-med);
-    }
-
-    .post-card:hover {
-        border-color: var(--border-strong);
-        box-shadow: var(--shadow-md);
-    }
-
-    .post-card:hover::before {
-        opacity: 0.6;
     }
 
     .post-header {
@@ -2279,4 +2193,4 @@ button.stat-item:focus {
     font-size: 1rem;
 }
 
-
+

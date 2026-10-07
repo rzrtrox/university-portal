@@ -40,7 +40,38 @@ def _username(profile):
     # Profile.username is a User (based on your __str__) OR a CharField
     return getattr(u, "username", str(u)) if u else "unknown"
 
+# time cleaner utility
+from django.utils import timezone
 
+def get_post_time(created_at):
+    now = timezone.now()
+    diff = now - created_at
+
+    seconds = int(diff.total_seconds())
+
+    if seconds < 60:
+        return "Now"
+
+    minutes = seconds // 60
+
+    if minutes < 60:
+        return f"{minutes} min ago" if minutes == 1 else f"{minutes} mins ago"
+
+    hours = minutes // 60
+
+    if hours < 24:
+        return f"{hours} hr ago" if hours == 1 else f"{hours} hrs ago"
+
+    days = hours // 24
+
+    if days <= 7:
+        return f"{days} day ago" if days == 1 else f"{days} days ago"
+
+    # More than 7 days old
+    if created_at.year == now.year:
+        return created_at.strftime("%d %b").lstrip("0")
+
+    return created_at.strftime("%d %b %Y").lstrip("0")
 
 def index(request):
     return render(request, "index.html")
@@ -127,6 +158,8 @@ def home(request):
         posts_qs = posts_qs.filter(category=category_filter)
 
     liked_post_ids = set(profile_obj.liked_posts.values_list("id", flat=True))
+    for post in posts_qs:
+        post.display_time = get_post_time(post.created_at)
 
     # Active 24-hour stories
     cutoff = timezone.now() - timedelta(hours=24)
@@ -671,4 +704,4 @@ def delete_story(request, story_id):
         return JsonResponse({"error": "Permission denied"}, status=403)
 
     story.delete()
-    return JsonResponse({"success": True, "story_id": story_id})
+    return JsonResponse({"success": True, "story_id": story_id})

@@ -1,190 +1,165 @@
 <!doctype html>
 <html>
   <head>
-    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     {% block head %}{% endblock %}
     <style>
-      body,
-a,
-button {
-    cursor: none;
-}
+      @keyframes trailFade {
+        0% {
+          opacity: 0.8;
+          transform: translate(-50%, -50%) scale(1);
+        }
 
-/* Main glowing center */
-.cursor-dot {
-    position: fixed;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99999;
-
-    background: #ffffff;
-
-    transform: translate(-50%, -50%);
-
-    box-shadow:
-        0 0 6px #ffffff,
-        0 0 14px #7c4dff,
-        0 0 28px #7c4dff,
-        0 0 45px rgba(124, 77, 255, 0.7);
-}
-
-/* Large slow-following glow circle */
-.cursor-glow {
-    position: fixed;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99998;
-
-    transform: translate(-50%, -50%);
-
-    border: 1px solid rgba(124, 77, 255, 0.55);
-
-    background: rgba(124, 77, 255, 0.07);
-
-    box-shadow:
-        0 0 15px rgba(124, 77, 255, 0.35),
-        0 0 35px rgba(124, 77, 255, 0.2),
-        inset 0 0 15px rgba(124, 77, 255, 0.1);
-
-    backdrop-filter: blur(2px);
-}
-
-/* Trail particles */
-.cursor-trail {
-    position: fixed;
-    width: 4px;
-    height: 4px;
-
-    border-radius: 50%;
-    pointer-events: none;
-
-    z-index: 99997;
-
-    transform: translate(-50%, -50%);
-
-    background: #7c4dff;
-
-    box-shadow:
-        0 0 7px #7c4dff,
-        0 0 15px rgba(124, 77, 255, 0.8);
-
-    animation: trailFade 0.7s ease-out forwards;
-}
-
-@keyframes trailFade {
-    0% {
-        opacity: 0.8;
-        transform: translate(-50%, -50%) scale(1);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0);
-    }
-}
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0);
+        }
+      }
       :root {
-        --bg-body: #090a0f;
-        --bg-header: #0f1017;
-        --bg-card: #12121a;
-        --bg-card-hover: #1a1b28;
-        --bg-input: #181924;
-        --border-color: #1f202e;
-        --accent-purple: #7c3aed;
-        --accent-purple-light: #a855f7;
-        --accent-purple-dark: #271d47;
-        --accent-red: #ef4444;
-        --text-main: #ffffff;
-        --text-muted: #7e8194;
-        --text-sub: #9ea1b5;
-        --gold: #f59e0b;
+        --bg-base: #080b12;
+        --bg-secondary: #0d111a;
+        --bg-surface: #121722;
+        --bg-elevated: #171d2a;
+        --bg-hover: #1c2333;
+
+        --border-thin: rgba(255, 255, 255, 0.07);
+        --border-strong: rgba(255, 255, 255, 0.12);
+        --border-accent: rgba(108, 124, 255, 0.22);
+        --border-gold: rgba(246, 184, 61, 0.18);
+
+        --text-primary: #f5f7fa;
+        --text-secondary: #b8c0d0;
+        --text-muted: #7a8398;
+        --text-sub: #9aa3b5;
+
+        --accent-purple: #6c7cff;
+        --accent-purple-soft: rgba(108, 124, 255, 0.12);
+        --accent-gold: #e6b85e;
+        --accent-gold-soft: rgba(230, 184, 94, 0.1);
+        --accent-green: #4caf7d;
+        --accent-red: #e85d5d;
+        --accent-blue: #5bc8e8;
+
+        --gradient-cta: linear-gradient(135deg, #6c7cff, #5a5fe8);
+        --radial-glow-purple: radial-gradient(
+          circle,
+          rgba(108, 124, 255, 0.04) 0%,
+          transparent 70%
+        );
+        --radial-glow-gold: radial-gradient(
+          circle,
+          rgba(230, 184, 94, 0.03) 0%,
+          transparent 60%
+        );
+
+        --radius-xs: 6px;
         --radius-sm: 8px;
-        --radius-md: 12px;
-        --radius-lg: 16px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 18px;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+        --tr-fast: 0.15s ease;
+        --tr-med: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        --tr-slow: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+        --font:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        --text-xs: 0.7rem;
+        --text-sm: 0.78rem;
+        --text-md: 0.85rem;
+        --text-base: 0.92rem;
+        --text-lg: 1rem;
+        --text-xl: 1.12rem;
+        --text-2xl: 1.3rem;
+        --text-3xl: 1.55rem;
+        --weight-medium: 500;
+        --weight-semibold: 600;
+        --weight-bold: 700;
       }
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family:"fredoka", "Nunito Sans", sans-serif;
+        font-family: "fredoka", "Nunito Sans", sans-serif;
       }
 
       body {
-        background-color: var(--bg-body);
-        color: var(--text-main);
+        font-family: var(--font);
+        background-color: var(--bg-base);
+        color: var(--text-primary);
+        line-height: 1.7;
         min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding-bottom: 0;
+        position: relative;
         overflow-x: hidden;
-        padding-bottom: 3.5rem; /* Mobile bar offset */
+        font-size: var(--text-base);
+        font-weight: var(--weight-medium);
+      }
+
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-base);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--bg-elevated);
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--bg-hover);
       }
     </style>
   </head>
   <body>
-    <div class="cursor-dot"></div>
-    <div class="cursor-glow"></div>
-    {% include 'components/navbar.html' %} {% block content %}{% endblock %}
+    {% include 'components/navbar.html' %}
+     {% block content %} {% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.3.15/dist/lenis.min.js"></script>
+
+    <script>
+      const lenis = new Lenis({
+        smoothWheel: true,
+        lerp: 0.1,
+      });
+
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+
+      requestAnimationFrame(raf);
+      console.log("GSAP version:", gsap.version);
+      gsap.from(".navbar", {
+        y: -30,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+      });
+
+  
+
+   
+    </script>
   </body>
- <script>
-const dot = document.querySelector(".cursor-dot");
-const glow = document.querySelector(".cursor-glow");
-
-let mouseX = 0;
-let mouseY = 0;
-
-let glowX = 0;
-let glowY = 0;
-
-document.addEventListener("mousemove", (e) => {
-
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-
-    /* Create trail */
-    const particle = document.createElement("span");
-
-    particle.className = "cursor-trail";
-
-    particle.style.left = mouseX + "px";
-    particle.style.top = mouseY + "px";
-
-    document.body.appendChild(particle);
-
-    setTimeout(() => {
-        particle.remove();
-    }, 700);
-});
-
-
-function animateCursor() {
-
-    /*
-       LOWER NUMBER = SLOWER
-       0.05 = very slow
-       0.08 = smooth
-       0.12 = medium
-       0.20 = fast
-    */
-
-    glowX += (mouseX - glowX) * 0.055;
-    glowY += (mouseY - glowY) * 0.055;
-
-    /* Center dot follows immediately */
-    dot.style.left = mouseX + "px";
-    dot.style.top = mouseY + "px";
-
-    /* Outer circle follows slowly */
-    glow.style.left = glowX + "px";
-    glow.style.top = glowY + "px";
-
-    requestAnimationFrame(animateCursor);
-}
-
-animateCursor();
-</script>
+</html>

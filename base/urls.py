@@ -18,7 +18,7 @@ urlpatterns = [
     path("post/<int:post_id>/like/", views.toggle_post_like, name="toggle_post_like"),
     path("post/<int:post_id>/comment/", views.add_comment, name="add_comment"),
 
-    # Comment endpoints
+    # Comment endpoints8
     path("comment/<int:comment_id>/like/", views.toggle_comment_like, name="toggle_comment_like"),
     path("comment/<int:comment_id>/reply/", views.add_reply, name="add_reply"),
     path("comment/<int:comment_id>/delete/", views.delete_comment, name="delete_comment"),

@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="{% static 'css/home/style.css' %}">
 
+
 <title>OnnCampus • Your University, Connected</title>
 {% endblock %}
 
@@ -14,6 +15,10 @@
         {% include 'components/main.html' %}
     {% include 'components/right_sidebar.html' %}
 </div>
+
+
+
+
 
 <div class="floating-input-container" id="openCreatePostBar" style="cursor: pointer;">
     <img src="{{ profile.profile_pic.url }}" class="floating-input-avatar" alt="Avatar" />
@@ -85,6 +90,7 @@
 </div>
 
 <!-- ADD STORY MODAL -->
+<!-- ADD STORY MODAL -->
 <div class="add-story-overlay" id="addStoryModal">
     <div class="add-story-card">
         <div class="create-post-header">
@@ -96,12 +102,12 @@
 
         <form id="addStoryForm" action="{% url 'create_story' %}" method="POST" enctype="multipart/form-data">
             {% csrf_token %}
-            <div class="create-post-body" style="padding: 1.2rem;">
+            <div class="create-post-body">
                 <div class="create-post-author-row">
                     <img src="{{ profile.profile_pic.url }}" class="create-post-avatar" alt="{{ profile.f_name }}" />
                     <div>
                         <div class="create-post-author-name">{{ profile.f_name }} {{ profile.l_name }}</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted);" id="storyModalSubtitle">Upload single or multiple stories (24h)</div>
+                        <div class="create-post-author-sub" id="storyModalSubtitle">Upload single or multiple stories (24h)</div>
                     </div>
                 </div>
 
@@ -113,17 +119,17 @@
                     <video id="storyVideoPreview" controls playsinline style="display:none;"></video>
                     <div class="add-story-placeholder" id="storyPlaceholder">
                         <i class="fas fa-cloud-arrow-up"></i>
-                        <span style="font-weight:600; font-size:0.9rem; color:#fff;">Upload Photos or Videos</span>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Select multiple slides just like Instagram</span>
+                        <span class="add-story-placeholder-title">Upload Photos or Videos</span>
+                        <span class="add-story-placeholder-sub">Select multiple slides just like Instagram</span>
                     </div>
                 </div>
 
                 <input type="file" id="storyFileInput" multiple accept="image/*,video/*" style="display:none;" />
 
-                <input type="text" name="caption" id="storyCaptionInput" class="floating-input" style="width:100%; border-radius:10px; margin-top:0.5rem; background:rgba(255,255,255,0.06); padding:0.6rem 0.85rem;" placeholder="Add a caption to this slide... (optional)" maxlength="255" />
+                <input type="text" name="caption" id="storyCaptionInput" class="floating-input" placeholder="Add a caption to this slide... (optional)" maxlength="255" />
             </div>
 
-            <div class="create-post-footer" style="padding: 0.9rem 1.2rem;">
+            <div class="create-post-footer">
                 <button type="button" class="create-post-attach-btn" id="chooseStoryMediaBtn">
                     <i class="fas fa-photo-film" style="color:var(--accent-purple);"></i> Add Media
                 </button>
@@ -1291,4 +1297,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script id="storiesDataScript" type="application/json">{{ stories_data_json|safe }}</script>
+
+
+
 {% endblock %}
