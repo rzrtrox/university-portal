@@ -13,16 +13,17 @@ SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-h=6-#%9v%wfms((1syfc99n1gwp*^^eoq*r$pvd&lco=q$r5ut"
-
+SECRET_KEY = os.environ["SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "192.168.1.12",
     ".app.github.dev",
-    "10.130.132.164"
+    "10.130.132.164",
+    ".up.railway.app",
     
 ]
 
@@ -30,6 +31,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://localhost:8000",
     "http://localhost:8000",
     "https://cuddly-xylophone-w696vvq579vf54jg-8000.app.github.dev",
+    "https://*.up.railway.app",
 ]
 # Application definition
 
@@ -48,6 +50,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -137,8 +140,9 @@ USE_TZ = True
 
 # MEDIA_ROOT = BASE_DIR / "media"
 # MEDIA_URL = "/media/"
+STATIC_URL = "/static/"
 
-STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -149,6 +153,6 @@ STORAGES = {
         "BACKEND": "base.supabase_storage.SupabaseStorage",
     },
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
