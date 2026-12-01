@@ -21,7 +21,7 @@
 
 
 <div class="floating-input-container" id="openCreatePostBar" style="cursor: pointer;">
-    <img src="{{ profile.profile_pic.url }}" class="floating-input-avatar" alt="Avatar" />
+    <img src="{{ profile.avatar_url }}" class="floating-input-avatar" alt="Avatar" />
     <input type="text" class="floating-input" placeholder="Share something with your campus..." readonly style="cursor: pointer;" />
     <div class="floating-action-btns">
         <button type="button" class="floating-action-btn photo" id="quickPhotoBtn" aria-label="Photo"><i class="fas fa-image"></i></button>
@@ -46,7 +46,7 @@
             {% csrf_token %}
             <div class="create-post-body">
                 <div class="create-post-author-row">
-                    <img src="{{ profile.profile_pic.url }}" class="create-post-avatar" alt="{{ profile.f_name }}" />
+                    <img src="{{ profile.avatar_url }}" class="create-post-avatar" alt="{{ profile.f_name }}" />
                     <div>
                         <div class="create-post-author-name">{{ profile.f_name }} {{ profile.l_name }}</div>
                         <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom: 2px;">@{{ username }}</div>
@@ -104,7 +104,7 @@
             {% csrf_token %}
             <div class="create-post-body">
                 <div class="create-post-author-row">
-                    <img src="{{ profile.profile_pic.url }}" class="create-post-avatar" alt="{{ profile.f_name }}" />
+                    <img src="{{ profile.avatar_url }}" class="create-post-avatar" alt="{{ profile.f_name }}" />
                     <div>
                         <div class="create-post-author-name">{{ profile.f_name }} {{ profile.l_name }}</div>
                         <div class="create-post-author-sub" id="storyModalSubtitle">Upload single or multiple stories (24h)</div>

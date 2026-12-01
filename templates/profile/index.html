@@ -21,16 +21,26 @@
         box-sizing: border-box;
     }
 
-    .profile-page {
-        width: 100%;
-        min-height: 100vh;
-        background: #0B0D12;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 32px 20px 60px;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+  .profile-page {
+    width: 100%;
+    min-height: 100vh;
+    box-sizing: border-box;
+
+    /* Background properties */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    /* Layout */
+    display: flex;
+    position: relative;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: 32px 20px 60px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
     /* ═══════════════════════════════════════════════
        MAIN CARD
@@ -40,7 +50,8 @@
         width: 100%;
         background: #101219;
         border: 1px solid #1C1F28;
-        border-radius: 14px;
+        border-radius: 28px;
+        /* max-height: 900px; */
         overflow: hidden;
     }
 
@@ -49,9 +60,11 @@
        ═══════════════════════════════════════════════ */
     .banner-wrap {
         position: relative;
-        width: 100%;
-        height: 200px;
+        width: auto;
+        height: 170px;
         background: #14171F;
+        margin:5px;
+        border-radius: 24px;
         overflow: hidden;
     }
 
@@ -62,15 +75,7 @@
         display: block;
     }
 
-    .banner-wrap::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to bottom,
-                rgba(16, 18, 25, 0) 55%,
-                rgba(16, 18, 25, 0.85) 100%);
-        pointer-events: none;
-    }
+ 
 
     .banner-wrap .banner-placeholder {
         width: 100%;
@@ -1229,7 +1234,10 @@
 <title>{{ profile.username }}</title>
 {% endblock %}
 
-<div class="profile-page">
+<div class="profile-page"
+    {% if profile.background %}
+        style="background-image: url('{{ profile.background.image.url }}');"
+    {% endif %}>
     <div class="profile-card">
 
         <!-- ═══════ BANNER ═══════ -->
@@ -1238,7 +1246,7 @@
             <img class="banner-img" src="{{ profile.banner_image.url }}" alt="Banner" />
             {% else %}
             <img class="banner-img"
-                src="https://images.unsplash.com/photo-1485470733090-0aae1788d5af?fm=jpg&q=60&w=3000&auto=format&fit=crop"
+                src="{{profile.background.image.url}}"
                 alt="Banner" />
             {% endif %}
             <div class="banner-edit" id="banner-edit-trigger" role="button" tabindex="0" aria-label="Edit banner">
@@ -1283,7 +1291,7 @@
             <div class="profile-info">
                 <div class="name-row">
                     <h2 id="display-fullname">{{ profile.full_name|default:profile.username }}</h2>
-                    <i class="fas fa-circle-check verified" title="Verified"></i>
+                    <!-- <i class="fas fa-circle-check verified" title="Verified"></i> -->
                 </div>
 
                 <span class="username" id="display-username">@{{ profile.username }}</span>
@@ -1380,7 +1388,11 @@
                 <div class="posts-grid">
                     {% for post in user_post %}
                     <a class="post-card" href="#">
+                        {% if post.image %}
                         <img src="{{ post.image.url }}" class="post_img" alt="Post image" loading="lazy" />
+                        {% elif post.video %}
+                        <video class="post_img" src="{{ post.video.url }}" controls></video>
+                        {% endif %}
                         <div class="post-overlay">
                             <span class="metric"><i class="fas fa-heart"></i></span>
                             <span class="metric"><i class="fas fa-comment"></i></span>

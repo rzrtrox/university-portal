@@ -7,6 +7,7 @@ urlpatterns = [
     path("create-account", views.create_account, name="create_account"),
     path("profile/<str:username>/", views.profile, name="profile"),
     path("profile/<str:username>/update/", views.update_profile, name="update_profile"),
+    path("profile/<str:username>/follow/", views.toggle_follow, name="toggle_follow"),
     path("discover/", views.discover_people, name="discover_people"),
     path("clubs", views.clubs, name="clubs"),
     path("events", views.events, name="events"),
@@ -18,7 +19,7 @@ urlpatterns = [
     path("post/<int:post_id>/like/", views.toggle_post_like, name="toggle_post_like"),
     path("post/<int:post_id>/comment/", views.add_comment, name="add_comment"),
 
-    # Comment endpoints8
+    # Comment endpoints
     path("comment/<int:comment_id>/like/", views.toggle_comment_like, name="toggle_comment_like"),
     path("comment/<int:comment_id>/reply/", views.add_reply, name="add_reply"),
     path("comment/<int:comment_id>/delete/", views.delete_comment, name="delete_comment"),

@@ -4,7 +4,7 @@
         <div class="profile-mini-card">
             <div class="profile-mini-top">
                 <a href="{% url 'profile' username=username %}">
-                    <img src="{{ profile.profile_pic.url }}" class="profile-mini-avatar" alt="{{ username }}" />
+                    <img src="{{ profile.avatar_url }}" class="profile-mini-avatar" alt="{{ username }}" />
                 </a>
                 <div class="profile-mini-info">
                     <h4>{{ profile.f_name }} {{ profile.l_name }}</h4>
@@ -26,7 +26,7 @@
                     </a>
                 </li>
                 <li class="sidebar-nav-item {% if request.resolver_match.url_name == 'discover_people' %}active{% endif %}">
-                    <a href="/discover" class="sidebar-nav-link">
+                    <a href="/discover/" class="sidebar-nav-link">
                         <span class="nav-icon"><i class="fas fa-users"></i></span> Discover People
                     </a>
                 </li>

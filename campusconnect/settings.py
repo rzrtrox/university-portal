@@ -20,7 +20,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "192.168.1.8",
+    "192.168.1.12",
     ".app.github.dev",
     "10.130.132.164"
     
@@ -89,7 +89,9 @@ WSGI_APPLICATION = "campusconnect.wsgi.application"
 # }
 DATABASES = {
     "default": dj_database_url.parse(
-        os.getenv("DATABASE_URL")
+        os.getenv("DATABASE_URL"),
+        conn_max_age=600,
+        conn_health_checks=True,
     )
 }
 

@@ -3,6 +3,23 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+
+class ProfileBackground(models.Model):
+    name = models.CharField(max_length=100)
+
+    image = models.ImageField(
+        upload_to="profile_backgrounds/"
+    )
+
+    category = models.CharField(
+        max_length=50,
+        blank=True
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
 class Profile(models.Model):
     GENDER = [
         ("M", "Male"),
@@ -19,6 +36,8 @@ class Profile(models.Model):
     l_name = models.CharField(max_length=100, blank=True,null=True)
     username = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     profile_pic = models.ImageField(upload_to="profile_pic/",blank=True, null=True)
+    background = models.ForeignKey(ProfileBackground,on_delete=models.SET_NULL,null=True,blank=True,related_name="profiles"
+)
     bio = models.TextField(blank=True)
     birth_date = models.DateField(null=True, blank=True)
     program = models.CharField(max_length=100, blank=True)
@@ -35,6 +54,15 @@ class Profile(models.Model):
     created_at = models.DateTimeField(
         auto_now_add=True
     )
+
+    @property
+    def avatar_url(self):
+        if self.profile_pic:
+            try:
+                return self.profile_pic.url
+            except Exception:
+                pass
+        return "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
 
     def __str__(self):
         return self.username.username
@@ -67,6 +95,17 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     likes = models.ManyToManyField(Profile,related_name="liked_posts",blank=True)
+
+    @property
+    def display_time(self):
+        if hasattr(self, "_display_time"):
+            return self._display_time
+        from django.utils.timesince import timesince
+        return timesince(self.created_at) + " ago"
+
+    @display_time.setter
+    def display_time(self, value):
+        self._display_time = value
 
     def __str__(self):
         return f"{self.profile.username.username} - {self.caption[:20]}"
@@ -170,3 +209,63 @@ class Story(models.Model):
 
     def __str__(self):
         return f"Story by {self.profile} at {self.created_at}"
+
+
+
+class Club(models.Model):
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    members = models.ManyToManyField(Profile, related_name="clubs")
+    admin = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="admin_clubs")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+
+
+class Event(models.Model):
+    title = models.CharField(max_length=255)
+    thumbnail = models.ImageField(upload_to="events/thumbnail/", blank=True, null=True)
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="events")
+    description = models.TextField()
+    body = models.TextField()
+    date = models.DateTimeField()
+    location = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.title
+
+
+
+class EventRegistration(models.Model):
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="registrations"
+    )
+
+    participant = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name="event_registrations"
+    )
+
+    registered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "participant"],
+                name="unique_event_registration"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.participant} - {self.event.title}"
+
+
+

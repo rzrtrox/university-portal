@@ -1,0 +1,1065 @@
+<!-- ================= SHARE POST MODAL ================= -->
+
+<dialog
+  id="feedShareModal"
+  class="feed-share-modal"
+  aria-labelledby="shareModalTitle"
+>
+  <div class="share-modal-header">
+    <h3 id="shareModalTitle">Share post</h3>
+
+    <button
+      type="button"
+      id="closeShareModal"
+      class="share-modal-close"
+      aria-label="Close modal"
+    >
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <p class="share-modal-subtitle">Share this post with your friends.</p>
+
+  <!-- Selected post preview -->
+  <div class="share-post-preview">
+    <img id="sharePostAvatar" src="" alt="" hidden />
+
+    <div class="share-preview-info">
+      <h4 id="sharePostAuthor"></h4>
+      <p id="sharePostCaption"></p>
+    </div>
+  </div>
+
+  <!-- Share options -->
+  <div class="share-options">
+    <button type="button" class="share-option" id="shareInstagram">
+      <span class="share-option-icon instagram-icon">
+        <i class="fab fa-instagram"></i>
+      </span>
+
+      <span>IG Story</span>
+    </button>
+
+    <button type="button" class="share-option" id="copyPostLink">
+      <span class="share-option-icon copy-icon">
+        <i class="fas fa-link"></i>
+      </span>
+      <span>Copy link</span>
+    </button>
+
+    <button type="button" class="share-option" id="shareWhatsApp">
+      <span class="share-option-icon whatsapp-icon">
+        <i class="fab fa-whatsapp"></i>
+      </span>
+      <span>WhatsApp</span>
+    </button>
+
+    <button type="button" class="share-option" id="shareNative">
+      <span class="share-option-icon native-icon">
+        <i class="fas fa-share-alt"></i>
+      </span>
+      <span>More</span>
+    </button>
+  </div>
+
+  <!-- Post URL -->
+  <div class="share-link-container">
+    <input type="text" id="sharePostUrl" aria-label="Post link" readonly />
+
+    <button type="button" id="copyPostLinkSmall" aria-label="Copy post link">
+      <i class="far fa-copy"></i>
+    </button>
+  </div>
+
+  <p id="shareFeedback" role="status"></p>
+</dialog>
+
+<!-- ig story modal -->
+
+<dialog id="instagramStoryModal" class="ig-story-modal">
+
+    <div class="ig-story-header">
+        <button type="button" id="igStoryBack"
+                aria-label="Go back">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <h3>Share to Story</h3>
+
+        <button type="button" id="igStoryClose"
+                aria-label="Close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <p class="ig-story-subtitle">
+        Make it yours.
+    </p>
+
+    <!-- Generated story preview -->
+    <div class="ig-story-preview">
+        <canvas id="igStoryCanvas"
+                width="1080"
+                height="1920">
+        </canvas>
+    </div>
+
+    <!-- Story styles and variants -->
+    <div class="ig-customize">
+      <p class="ig-control-label">Choose a style</p>
+      <div id="igStyles" class="ig-style-list"></div>
+      <p class="ig-control-label">Choose a variant</p>
+      <div id="igVariants" class="ig-variant-list"></div>
+    </div>
+
+    <button type="button" id="igShareBtn"
+            class="ig-share-btn">
+        <i class="fab fa-instagram"></i>
+        Share to Instagram
+    </button>
+
+    <button type="button" id="igDownloadBtn"
+            class="ig-download-btn">
+        <i class="fas fa-download"></i>
+        Save story image
+    </button>
+
+    <p id="igStoryFeedback" role="status"></p>
+
+</dialog>
+
+<script>
+  (() => {
+    const modal = document.getElementById("feedShareModal");
+    const closeBtn = document.getElementById("closeShareModal");
+
+    const urlInput = document.getElementById("sharePostUrl");
+    const author = document.getElementById("sharePostAuthor");
+    const caption = document.getElementById("sharePostCaption");
+    const avatar = document.getElementById("sharePostAvatar");
+    const feedback = document.getElementById("shareFeedback");
+
+    let selectedPostUrl = "";
+    let selectedPostCaption = "";
+    let activeShareButton = null;
+
+    // ==========================================
+    // OPEN MODAL
+    // ==========================================
+
+    document.addEventListener("click", (event) => {
+      const shareBtn = event.target.closest(
+        ".feed-page .feed-share-btn[data-url]",
+      );
+
+      if (!shareBtn) return;
+
+      event.preventDefault();
+
+      const postCard = shareBtn.closest(".post-card");
+
+      if (!postCard) return;
+
+      activeShareButton = shareBtn;
+
+      // Convert relative Django URL into absolute URL
+      selectedPostUrl = new URL(shareBtn.dataset.url, window.location.href)
+        .href;
+
+      // Get selected post details
+      const postAuthor = postCard.querySelector(".post-author-info h5");
+
+      const postCaption = postCard.querySelector(".post-text");
+
+      const postAvatar = postCard.querySelector(".post-author-avatar");
+
+      selectedPostCaption = postCaption ? postCaption.textContent.trim() : "";
+
+      // Update modal content
+      author.textContent = postAuthor
+        ? postAuthor.textContent.trim()
+        : "OnnCampus";
+
+      caption.textContent =
+        selectedPostCaption || "View this post on OnnCampus.";
+
+      if (postAvatar) {
+        avatar.src = postAvatar.src;
+        avatar.hidden = false;
+      } else {
+        avatar.removeAttribute("src");
+        avatar.hidden = true;
+      }
+
+      urlInput.value = selectedPostUrl;
+      feedback.textContent = "";
+
+      // Close post dropdown if open
+      shareBtn.closest(".post-more-dropdown-wrap")?.classList.remove("open");
+
+      // Show modal
+      if (!modal.open) {
+        modal.showModal();
+      }
+
+      document.body.classList.add("feed-share-modal-open");
+    });
+
+    // ==========================================
+    // CLOSE MODAL
+    // ==========================================
+
+    closeBtn.addEventListener("click", () => {
+      modal.close();
+    });
+
+    // Close when clicking outside the modal
+    modal.addEventListener("click", (event) => {
+      if (event.target !== modal) return;
+
+      const rect = modal.getBoundingClientRect();
+
+      const clickedOutside =
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom;
+
+      if (clickedOutside) {
+        modal.close();
+      }
+    });
+
+    // Handles close button, backdrop and Escape key
+    modal.addEventListener("close", () => {
+      document.body.classList.remove("feed-share-modal-open");
+
+      activeShareButton?.focus();
+    });
+
+    // ==========================================
+    // COPY LINK
+    // ==========================================
+
+    async function copyLink() {
+      if (!selectedPostUrl) return;
+
+      try {
+        await navigator.clipboard.writeText(selectedPostUrl);
+
+        feedback.textContent = "Link copied!";
+      } catch (error) {
+        urlInput.focus();
+        urlInput.select();
+
+        feedback.textContent = "Select and copy the link manually.";
+      }
+    }
+
+    document.getElementById("copyPostLink").addEventListener("click", copyLink);
+
+    document
+      .getElementById("copyPostLinkSmall")
+      .addEventListener("click", copyLink);
+
+    // ==========================================
+    // WHATSAPP SHARE
+    // ==========================================
+
+    document.getElementById("shareWhatsApp").addEventListener("click", () => {
+      if (!selectedPostUrl) return;
+
+      const text = encodeURIComponent(
+        "Check out this post on OnnCampus!\n\n" + selectedPostUrl,
+      );
+
+      window.open(
+        `https://wa.me/?text=${text}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    });
+
+    // ==========================================
+    // NATIVE DEVICE SHARE
+    // ==========================================
+
+    document
+      .getElementById("shareNative")
+      .addEventListener("click", async () => {
+        if (!selectedPostUrl) return;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "OnnCampus",
+              text: "Check out this post!",
+              url: selectedPostUrl,
+            });
+          } catch (error) {
+            if (error.name !== "AbortError") {
+              await copyLink();
+            }
+          }
+        } else {
+          await copyLink();
+        }
+      });
+  })();
+</script>
+<script>
+(() => {
+
+    const modal = document.getElementById("instagramStoryModal");
+    const shareModal = document.getElementById("feedShareModal");
+
+    const canvas = document.getElementById("igStoryCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const shareBtn = document.getElementById("igShareBtn");
+    const downloadBtn = document.getElementById("igDownloadBtn");
+    const feedback = document.getElementById("igStoryFeedback");
+
+    const W = 1080;
+    const H = 1920;
+
+    let selectedPost = null;
+    let currentStyle = "classic";
+    let currentVariant = 0;
+    let generatedFile = null;
+    let renderVersion = 0;
+
+    // ==========================================
+    // STORY THEMES
+    // ==========================================
+
+    // Each variant: name, background, end, accent, card, text, muted
+    const styles = {
+      classic: {name:'Classic', variants:[
+        ['Midnight','#10152c','#080b12','#9c9aff','#202644','#ffffff','#b8c0d0'],
+        ['Aurora','#382068','#17132e','#efb5ff','#553681','#ffffff','#d8c5ec'],
+        ['Ocean','#123c59','#071b30','#75dcff','#214d68','#ffffff','#c5e7ef'],
+        ['Sunset','#6c2946','#301a36','#ffc38d','#793d52','#ffffff','#ffdbca']]},
+      editorial: {name:'Editorial', variants:[
+        ['Paper','#e9e7df','#d4d0c4','#5754b8','#faf9f5','#20212b','#656575'],
+        ['Mono','#eeeeee','#cfcfcf','#333333','#ffffff','#171717','#555555'],
+        ['Vintage','#e9d5ae','#c7a879','#704328','#fff3da','#39281e','#70513b'],
+        ['Blush','#f8dce5','#e8b9ca','#a53b67','#fff0f5','#482539','#85546b']]},
+      bold: {name:'Gen Z Bold', variants:[
+        ['Acid Lime','#b8fa79','#8ad34b','#10251e','#10251e','#10251e','#244c28'],
+        ['Electric','#a8baff','#637dff','#111b58','#111b58','#111b58','#24336e'],
+        ['Hot Pink','#ff9bd7','#ff66b6','#55143d','#55143d','#55143d','#67234c'],
+        ['Orange','#ffb46b','#ff8544','#54230e','#54230e','#54230e','#713411']]},
+      quote: {name:'Quote', variants:[
+        ['Lavender','#382068','#17132e','#efb5ff','#553681','#ffffff','#d8c5ec'],
+        ['Ivory','#f5efe0','#dfd3bb','#805c36','#fff8e9','#30251c','#735e48'],
+        ['Dark','#242424','#080808','#f5d477','#333333','#ffffff','#c7c7c7'],
+        ['Rose','#682c49','#341627','#ffc0d4','#793c58','#ffffff','#f2c6d5']]},
+      full: {name:'Full Bleed', variants:[
+        ['Original','#243649','#080b12','#ffffff','#182333','#ffffff','#d9e2ed'],
+        ['Cinema','#35485c','#090c16','#b7d6ed','#182333','#ffffff','#d9e2ed'],
+        ['Warm','#70412d','#21120e','#ffcf9b','#43261c','#ffffff','#ffe0c6'],
+        ['Cool','#234c68','#081723','#a9e8ff','#16334a','#ffffff','#d2efff']]},
+      polaroid: {name:'Polaroid', variants:[
+        ['Lavender','#c6c0e9','#a49bcf','#34304f','#fffdf4','#34304f','#514b70'],
+        ['Cream','#f3e5c8','#d8c39d','#654a2c','#fffdf4','#44311e','#765b3c'],
+        ['Peach','#ffd0ba','#eaa68c','#793d35','#fffdf4','#542d28','#80534b'],
+        ['Sky','#c4e8fa','#92bddb','#254a68','#fffdf4','#254a68','#486b85']]}
+    };
+    function themeFor(style, index) {
+      const [name,bg,end,accent,card,text,muted] = styles[style].variants[index];
+      return {name,bg,end,accent,card,text,muted};
+    }
+    function updateControls() {
+      const styleList = document.getElementById('igStyles');
+      const variantList = document.getElementById('igVariants');
+      styleList.replaceChildren(); variantList.replaceChildren();
+      Object.entries(styles).forEach(([key, item]) => {
+        const b = document.createElement('button'); b.type='button';
+        b.className='ig-style-choice'+(key===currentStyle?' active':'');
+        b.textContent=item.name; b.setAttribute('aria-pressed',String(key===currentStyle));
+        b.onclick=()=>{currentStyle=key;currentVariant=0;updateControls();renderStory();};
+        styleList.append(b);
+      });
+      styles[currentStyle].variants.forEach((v,i)=>{
+        const b=document.createElement('button'); b.type='button';
+        b.className='ig-variant-choice'+(i===currentVariant?' active':'');
+        b.setAttribute('aria-pressed',String(i===currentVariant));
+        const swatch=document.createElement('span'); swatch.style.background=`linear-gradient(135deg, ${v[1]}, ${v[3]})`;
+        b.append(swatch,document.createTextNode(v[0]));
+        b.onclick=()=>{currentVariant=i;updateControls();renderStory();}; variantList.append(b);
+      });
+    }
+
+    // ==========================================
+    // GET PARTICULAR POST
+    // ==========================================
+
+    document.addEventListener("click", event => {
+
+        const button = event.target.closest(
+            ".feed-page .feed-share-btn[data-url]"
+        );
+
+        if (!button) return;
+
+        const card = button.closest(".post-card");
+
+        if (!card) return;
+
+        selectedPost = {
+
+            id: card.id.replace("post-card-", ""),
+
+            author: card.querySelector(
+                ".post-author-info h5"
+            )?.textContent.trim() || "OnnCampus",
+
+            caption: card.querySelector(
+                ".post-text"
+            )?.innerText.trim() || "",
+
+            category: card.querySelector(
+                ".post-category-chip"
+            )?.textContent.trim() || "Campus Feed",
+
+            avatar: card.querySelector(
+                ".post-author-avatar"
+            )?.src || null,
+
+            image: card.querySelector(
+                ".post-media img, .post-media-container img"
+            )?.src || null,
+
+            hasVideo: !!card.querySelector(
+                ".post-media video, .post-media-container video"
+            ),
+
+            url: new URL(
+                button.dataset.url,
+                window.location.href
+            ).href
+
+        };
+
+    });
+
+    // ==========================================
+    // OPEN INSTAGRAM MODAL
+    // ==========================================
+
+    document.getElementById("shareInstagram")
+        .addEventListener("click", () => {
+
+            if (!selectedPost) return;
+
+            shareModal.close();
+
+            modal.showModal();
+
+            document.body.classList.add("ig-story-open");
+
+            feedback.textContent = "";
+
+            renderStory();
+
+        });
+
+    // ==========================================
+    // CLOSE / BACK
+    // ==========================================
+
+    document.getElementById("igStoryClose")
+        .addEventListener("click", () => {
+            modal.close();
+        });
+
+    document.getElementById("igStoryBack")
+        .addEventListener("click", () => {
+
+            modal.close();
+            shareModal.showModal();
+
+            document.body.classList.add(
+                "feed-share-modal-open"
+            );
+
+        });
+
+    modal.addEventListener("close", () => {
+        document.body.classList.remove("ig-story-open");
+    });
+
+    // ==========================================
+    // CHANGE THEME
+    // ==========================================
+
+    updateControls();
+
+    // ==========================================
+    // CANVAS HELPERS
+    // ==========================================
+
+    function roundedRect(x, y, w, h, radius, color) {
+
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+
+        ctx.fillStyle = color;
+        ctx.fill();
+
+    }
+
+    function drawText(text, x, y, size, color, weight = 500) {
+
+        ctx.font = `${weight} ${size}px Inter, Arial, sans-serif`;
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        ctx.fillText(text, x, y);
+
+    }
+
+    // Load images without tainting the canvas
+    function loadImage(src) {
+
+        return new Promise(resolve => {
+
+            if (!src) {
+                resolve(null);
+                return;
+            }
+
+            const img = new Image();
+
+            img.crossOrigin = "anonymous";
+
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+
+            img.src = src;
+
+        });
+
+    }
+
+    // Draw image using object-fit: cover
+    function drawCover(img, x, y, w, h, radius) {
+
+        const scale = Math.max(
+            w / img.width,
+            h / img.height
+        );
+
+        const sw = w / scale;
+        const sh = h / scale;
+
+        const sx = (img.width - sw) / 2;
+        const sy = (img.height - sh) / 2;
+
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.clip();
+
+        ctx.drawImage(
+            img,
+            sx, sy, sw, sh,
+            x, y, w, h
+        );
+
+        ctx.restore();
+
+    }
+
+    // Wrap long captions safely
+    function wrapText(text, x, y, maxWidth,
+                      lineHeight, maxLines) {
+
+        const lines = []; let line = '';
+        for (const word of text.split(/\s+/)) {
+            const next = line ? line + ' ' + word : word;
+            if (ctx.measureText(next).width <= maxWidth) {line=next;continue;}
+            if(line) lines.push(line); line='';
+            for(const char of word) {
+                if(line && ctx.measureText(line+char).width>maxWidth){lines.push(line);line='';}
+                line+=char;
+            }
+        }
+        if(line) lines.push(line);
+
+        const visible = lines.slice(0, maxLines);
+
+        if (lines.length > maxLines) {
+
+            let last = visible[maxLines - 1];
+
+            while (
+                last.length &&
+                ctx.measureText(last + "…").width > maxWidth
+            ) {
+                last = last.slice(0, -1);
+            }
+
+            visible[maxLines - 1] = last + "…";
+
+        }
+
+        visible.forEach((item, index) => {
+            ctx.fillText(item, x, y + index * lineHeight);
+        });
+
+    }
+
+    // ==========================================
+    // GENERATE STORY
+    // ==========================================
+
+    function drawLayout(style,t,p,avatar,image) {
+      const caption=p.caption || (p.hasVideo?'Watch this video on OnnCampus.':'View this post on OnnCampus.');
+      function text(str,x,y,size,color,weight=700,max=920) {
+        ctx.font=`${weight} ${size}px Inter, Arial, sans-serif`;ctx.fillStyle=color;ctx.textAlign='left';
+        ctx.fillText(str,x,y,max);
+      }
+      function paragraph(x,y,size,color,width,lines,leading=size*1.25,serif=false) {
+        ctx.font=`700 ${size}px ${serif?'Georgia, serif':'Inter, Arial, sans-serif'}`;
+        ctx.fillStyle=color;ctx.textAlign='left';wrapText(caption,x,y,width,leading,lines);
+      }
+      function author(x,y,color) {
+        if(avatar) drawCover(avatar,x,y-62,76,76,38);
+        text(p.author,x+(avatar?96:0),y,34,color,600,790);
+      }
+      function brand(color) {text('onncampus.',80,180,76,color,800);}
+      function footer(color) {text('YOUR CAMPUS. YOUR WORLD.',80,1740,30,color,700);}
+      if(style==='editorial') {
+        brand(t.text);ctx.fillStyle=t.muted;ctx.fillRect(80,225,920,3);
+        text('THE CAMPUS JOURNAL / '+p.category.toUpperCase(),80,310,30,t.muted);
+        paragraph(80,440,76,t.text,920,image?4:10,90,true);
+        if(image) drawCover(image,80,830,920,650,0);
+        author(80,1590,t.text);footer(t.muted);
+      } else if(style==='bold') {
+        ctx.fillStyle=t.end;ctx.beginPath();ctx.arc(1030,300,460,0,Math.PI*2);ctx.fill();
+        brand(t.text);text(p.category.toUpperCase()+' ✳',80,330,42,t.text,900);
+        paragraph(80,470,image?94:108,t.text,920,image?4:9,115);
+        if(image){ctx.save();ctx.translate(540,1220);ctx.rotate(.06);roundedRect(-450,-320,900,640,12,t.card);drawCover(image,-430,-300,860,600,4);ctx.restore();}
+        author(80,1600,t.text);footer(t.text);
+      } else if(style==='quote') {
+        brand(t.accent);text('“',80,510,300,t.accent,800);
+        paragraph(90,610,image?64:84,t.text,900,image?5:9,100);
+        if(image) drawCover(image,90,1130,900,320,24);
+        author(90,1580,t.text);footer(t.accent);
+      } else if(style==='full') {
+        if(image){drawCover(image,0,0,W,H,0);ctx.fillStyle=t.bg+'35';ctx.fillRect(0,0,W,H);}
+        const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#00000099');g.addColorStop(.38,'#00000000');g.addColorStop(.60,t.end+'aa');g.addColorStop(1,t.end);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+        brand('#ffffff');text(p.category.toUpperCase(),80,1120,36,t.accent);
+        paragraph(80,1230,70,'#ffffff',920,4,86);author(80,1620,'#ffffff');footer(t.accent);
+      } else if(style==='polaroid') {
+        brand(t.text);ctx.save();ctx.translate(540,960);ctx.rotate(-.08);
+        ctx.shadowColor='#00000044';ctx.shadowBlur=35;roundedRect(-430,-570,860,1140,8,t.card);ctx.shadowBlur=0;
+        if(image){drawCover(image,-390,-530,780,760,0);paragraph(-380,315,46,t.text,760,3,58);}
+        else {text('“',-380,-300,180,t.accent);paragraph(-380,-160,65,t.text,760,7,82);}
+        author(-380,505,t.text);ctx.restore();
+        ctx.save();ctx.translate(540,390);ctx.rotate(.08);roundedRect(-160,-35,320,70,3,'#e7d7b4');ctx.restore();footer(t.muted);
+      }
+    }
+
+    async function renderStory() {
+
+        if (!selectedPost) return;
+
+        const version = ++renderVersion;
+        const post = { ...selectedPost };
+        const style = currentStyle;
+        const theme = themeFor(style, currentVariant);
+
+        generatedFile = null;
+        shareBtn.disabled = true;
+        downloadBtn.disabled = true;
+
+        feedback.textContent = "Generating story...";
+
+        const [avatar, image] = await Promise.all([
+            loadImage(post.avatar),
+            loadImage(post.image)
+        ]);
+
+        // Prevent old renders overwriting new themes
+        if (version !== renderVersion) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Gradient background
+
+        const gradient = ctx.createLinearGradient(
+            0, 0, W, H
+        );
+
+        gradient.addColorStop(0, theme.bg);
+        gradient.addColorStop(1, theme.end);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, W, H);
+
+        if (style === 'classic') {
+        // Decorative glow
+
+        const glow = ctx.createRadialGradient(
+            1000, 250, 0,
+            1000, 250, 850
+        );
+
+        glow.addColorStop(0, theme.accent + "55");
+        glow.addColorStop(1, theme.accent + "00");
+
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Decorative circles
+
+        ctx.strokeStyle = theme.accent + "30";
+        ctx.lineWidth = 3;
+
+        for (let r = 200; r <= 650; r += 100) {
+
+            ctx.beginPath();
+            ctx.arc(W, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+        }
+
+        // OnnCampus branding
+
+        drawText(
+            "onncampus.",
+            80, 180, 76,
+            theme.accent, 800
+        );
+
+        drawText(
+            "YOUR CAMPUS. YOUR WORLD.",
+            84, 240, 30,
+            theme.muted, 600
+        );
+
+        // ======================================
+        // MAIN POST CARD
+        // ======================================
+
+        const cardX = 80;
+        const cardY = image ? 370 : 480;
+        const cardW = 920;
+        const cardH = image ? 1140 : 920;
+
+        ctx.save();
+
+        // Slight tilt for Spotify-style appearance
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-3 * Math.PI / 180);
+        ctx.translate(-W / 2, -H / 2);
+
+        ctx.shadowColor = "#00000055";
+        ctx.shadowBlur = 60;
+        ctx.shadowOffsetY = 25;
+
+        roundedRect(
+            cardX, cardY,
+            cardW, cardH,
+            56, theme.card
+        );
+
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Author avatar
+
+        if (avatar) {
+
+            drawCover(
+                avatar,
+                cardX + 48,
+                cardY + 48,
+                104, 104, 52
+            );
+
+        } else {
+
+            roundedRect(
+                cardX + 48,
+                cardY + 48,
+                104, 104, 52,
+                theme.accent
+            );
+
+        }
+
+        // Author name
+
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.rect(cardX + 180, cardY + 35, 690, 100);
+        ctx.clip();
+
+        drawText(
+            post.author,
+            cardX + 180,
+            cardY + 90,
+            42, theme.text, 700
+        );
+
+        ctx.restore();
+
+        drawText(
+            "OnnCampus Community",
+            cardX + 180,
+            cardY + 135,
+            28, theme.muted
+        );
+
+        // ======================================
+        // IMAGE POST
+        // ======================================
+
+        if (image) {
+
+            drawCover(
+                image,
+                cardX + 40,
+                cardY + 190,
+                cardW - 80,
+                640,
+                32
+            );
+
+            ctx.font = "600 42px Inter, Arial";
+            ctx.fillStyle = theme.text;
+
+            wrapText(
+                post.caption || "Shared on OnnCampus",
+                cardX + 48,
+                cardY + 880,
+                cardW - 96,
+                48,
+                3
+            );
+
+        } else {
+
+            // ==================================
+            // TEXT / QUOTE POST
+            // ==================================
+
+            drawText(
+                "“",
+                cardX + 48,
+                cardY + 320,
+                210,
+                theme.accent,
+                800
+            );
+
+            ctx.font = "700 64px Inter, Arial";
+            ctx.fillStyle = theme.text;
+
+            wrapText(
+                post.caption ||
+                (post.hasVideo
+                    ? "Watch this video on OnnCampus."
+                    : "View this post on OnnCampus."),
+                cardX + 48,
+                cardY + 390,
+                cardW - 96,
+                80,
+                5
+            );
+
+        }
+
+        // Category badge
+
+        const category = post.category.toUpperCase();
+
+        ctx.font = "700 26px Inter, Arial";
+
+        const badgeWidth = Math.min(
+            ctx.measureText(category).width + 60,
+            cardW - 96
+        );
+
+        roundedRect(
+            cardX + 48,
+            cardY + cardH - 100,
+            badgeWidth,
+            56, 28,
+            theme.accent + "25"
+        );
+
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.rect(
+            cardX + 70,
+            cardY + cardH - 100,
+            badgeWidth - 44,
+            56
+        );
+        ctx.clip();
+
+        drawText(
+            category,
+            cardX + 78,
+            cardY + cardH - 63,
+            26, theme.accent, 700
+        );
+
+        ctx.restore();
+
+        ctx.restore();
+
+        // ======================================
+        // FOOTER BRANDING
+        // ======================================
+
+        ctx.textAlign = "center";
+
+        ctx.font = "700 42px Inter, Arial";
+        ctx.fillStyle = theme.text;
+
+        ctx.fillText(
+            "Good things happen on campus.",
+            W / 2, 1690
+        );
+
+        ctx.font = "500 32px Inter, Arial";
+        ctx.fillStyle = theme.accent;
+
+        ctx.fillText(
+            "Discover more on OnnCampus",
+            W / 2, 1755
+        );
+
+        ctx.textAlign = "left";
+
+        } else {
+            drawLayout(style, theme, post, avatar, image);
+        }
+
+        // ======================================
+        // CONVERT CANVAS INTO PNG FILE
+        // ======================================
+
+        try {
+
+            const blob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/png");
+            });
+
+            if (version !== renderVersion) return;
+
+            if (!blob) {
+                throw new Error("Image generation failed");
+            }
+
+            generatedFile = new File(
+                [blob],
+                `onncampus-story-${post.id}.png`,
+                { type: "image/png" }
+            );
+
+            shareBtn.disabled = false;
+            downloadBtn.disabled = false;
+
+            feedback.textContent =
+                post.image && !image
+                ? "Post image unavailable. Text version generated."
+                : "Your story is ready.";
+
+        } catch (error) {
+
+            if (version !== renderVersion) return;
+
+            feedback.textContent =
+                "Unable to generate story image.";
+
+            console.error(error);
+
+        }
+
+    }
+
+    // ==========================================
+    // DOWNLOAD STORY IMAGE
+    // ==========================================
+
+    function downloadStory() {
+
+        if (!generatedFile) return;
+
+        const url = URL.createObjectURL(generatedFile);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = generatedFile.name;
+
+        document.body.appendChild(a);
+
+        a.click();
+        a.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+    }
+
+    downloadBtn.addEventListener("click", downloadStory);
+
+    // ==========================================
+    // SHARE IMAGE TO DEVICE
+    // ==========================================
+
+    shareBtn.addEventListener("click", async () => {
+
+        if (!generatedFile) return;
+
+        const shareData = {
+            files: [generatedFile]
+        };
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+
+            try {
+
+                await navigator.share(shareData);
+
+            } catch (error) {
+
+                if (error.name !== "AbortError") {
+
+                    downloadStory();
+
+                    feedback.textContent =
+                        "Open Instagram and upload the saved image.";
+
+                }
+
+            }
+
+        } else {
+
+            downloadStory();
+
+            feedback.textContent =
+                "Open Instagram and upload the saved image.";
+
+        }
+
+    });
+
+})();
+</script>

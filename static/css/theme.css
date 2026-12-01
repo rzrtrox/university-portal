@@ -1,0 +1,190 @@
+/* ============================================================
+   CAMPUSCONNECT DESIGN SYSTEM & THEME TOKENS
+   Original Dark Theme preserved + Light Theme support
+   ============================================================ */
+
+:root,
+html[data-theme="dark"],
+[data-theme="dark"] {
+    --theme-mode: dark;
+    --color-scheme: dark;
+
+    /* Base Surfaces (User's Exact Dark Theme) */
+    --bg-base: #080B12;
+    --bg-secondary: #0D111A;
+    --bg-surface: #121722;
+    --bg-elevated: #171D2A;
+    --bg-hover: #1C2333;
+
+    /* Compatibility aliases */
+    --bg-body: #080B12;
+    --bg-header: #0D111A;
+    --bg-card: #121722;
+    --bg-card-hover: #1C2333;
+    --bg-input: #171D2A;
+    --border-color: rgba(255, 255, 255, 0.08);
+
+    /* Glass Surfaces */
+    --bg-glass: rgba(18, 23, 34, 0.75);
+    --bg-glass-card: rgba(18, 23, 34, 0.7);
+    --bg-glass-strong: rgba(13, 17, 26, 0.90);
+    --glass-blur: blur(20px);
+
+    /* Borders */
+    --border-thin: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.12);
+    --border-accent: rgba(108, 124, 255, 0.22);
+    --border-gold: rgba(246, 184, 61, 0.18);
+
+    /* Typography */
+    --text-primary: #F5F7FA;
+    --text-secondary: #B8C0D0;
+    --text-muted: #7A8398;
+    --text-sub: #9AA3B5;
+    --text-main: #FFFFFF;
+
+    /* Accents */
+    --accent-purple: #6C7CFF;
+    --accent-purple-light: #a855f7;
+    --accent-purple-soft: rgba(108, 124, 255, 0.12);
+    --accent-gold: #E6B85E;
+    --accent-gold-soft: rgba(230, 184, 94, 0.10);
+    --gold: #E6B85E;
+    --accent-green: #4CAF7D;
+    --accent-red: #E85D5D;
+    --accent-blue: #5BC8E8;
+
+    --gradient-cta: linear-gradient(135deg, #6C7CFF, #5A5FE8);
+    --radial-glow-purple: radial-gradient(circle, rgba(108, 124, 255, 0.04) 0%, transparent 70%);
+    --radial-glow-gold: radial-gradient(circle, rgba(230, 184, 94, 0.03) 0%, transparent 60%);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+    --scrollbar-thumb: #171D2A;
+    --scrollbar-track: #080B12;
+}
+
+html[data-theme="light"],
+[data-theme="light"],
+body[data-theme="light"] {
+    --theme-mode: light;
+    --color-scheme: light;
+
+    /* Base Surfaces */
+    --bg-base: #F4F6FB;
+    --bg-secondary: #EBEFF7;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F8FAFD;
+    --bg-hover: #EDF2F9;
+
+    /* Compatibility aliases */
+    --bg-body: #F4F6FB;
+    --bg-header: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #EDF2F9;
+    --bg-input: #FFFFFF;
+    --border-color: rgba(15, 23, 42, 0.08);
+
+    /* Glass Surfaces */
+    --bg-glass: rgba(255, 255, 255, 0.82);
+    --bg-glass-card: rgba(255, 255, 255, 0.90);
+    --bg-glass-strong: rgba(255, 255, 255, 0.94);
+    --glass-blur: blur(20px);
+
+    /* Borders */
+    --border-thin: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --border-accent: rgba(99, 102, 241, 0.32);
+    --border-gold: rgba(217, 119, 6, 0.22);
+
+    /* Typography */
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --text-sub: #475569;
+    --text-main: #0F172A;
+
+    /* Accents */
+    --accent-purple: #4F46E5;
+    --accent-purple-light: #6366F1;
+    --accent-purple-soft: rgba(79, 70, 229, 0.10);
+    --accent-gold: #D97706;
+    --accent-gold-soft: rgba(217, 119, 6, 0.10);
+    --gold: #D97706;
+    --accent-green: #059669;
+    --accent-red: #DC2626;
+    --accent-blue: #2563EB;
+
+    --gradient-cta: linear-gradient(135deg, #4F46E5, #3B82F6);
+    --radial-glow-purple: radial-gradient(circle, rgba(79, 70, 229, 0.05) 0%, transparent 70%);
+    --radial-glow-gold: radial-gradient(circle, rgba(217, 119, 6, 0.04) 0%, transparent 60%);
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 8px 32px rgba(15, 23, 42, 0.12);
+
+    --scrollbar-thumb: #CBD5E1;
+    --scrollbar-track: #F4F6FB;
+}
+
+/* ============================================================
+   SHARED FONT & LAYOUT TOKENS
+   ============================================================ */
+:root {
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Fredoka', 'Nunito Sans', var(--font);
+
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-full: 9999px;
+
+    --tr-fast: 0.15s ease;
+    --tr-med: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --tr-slow: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    --text-xs: 0.70rem;
+    --text-sm: 0.78rem;
+    --text-md: 0.85rem;
+    --text-base: 0.92rem;
+    --text-lg: 1.00rem;
+    --text-xl: 1.12rem;
+    --text-2xl: 1.30rem;
+    --text-3xl: 1.55rem;
+
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+}
+
+body {
+    font-family: var(--font);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    transition: background-color var(--tr-med), color var(--tr-med);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-purple);
+}

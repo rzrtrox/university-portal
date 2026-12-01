@@ -1,204 +1,170 @@
-{% extends 'base.html' %} {% load static %} {% block content %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block head %}
+<!-- Layout & Shared Sidebar Styles -->
 <link rel="stylesheet" href="{% static 'css/home/style.css' %}" />
-<style>
-  /* CSS Columns masonry layout for compact card footprint */
-  .pinterest-masonry {
-    column-count: 2;
-    column-gap: 0.5rem;
-  }
-  @media (min-width: 480px) {
-    .pinterest-masonry {
-      column-count: 3;
-    }
-  }
-  @media (min-width: 640px) {
-    .pinterest-masonry {
-      column-count: 4;
-    }
-  }
-  @media (min-width: 768px) {
-    .pinterest-masonry {
-      column-count: 5;
-    }
-  }
-  @media (min-width: 1024px) {
-    .pinterest-masonry {
-      column-count: 4;
-    }
-  }
-  @media (min-width: 1280px) {
-    .pinterest-masonry {
-      column-count: 5;
-    }
-  }
 
-  /* Prevent breaking inside cards */
-  .masonry-item {
-    break-inside: avoid;
-    margin-bottom: 0.5rem;
-  }
-  /* Avatar rounding isolation */
-  .avatar-wrapper {
-    isolation: isolate;
-    border-radius: 9999px !important;
-    overflow: hidden !important;
-    transform: translateZ(0);
-  }
+<!-- Dedicated Manual CSS for Discover People (No Tailwind) -->
+<link rel="stylesheet" href="{% static 'css/discover/style.css' %}" />
 
-  ::-webkit-scrollbar {
-    width: 5px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #090d16;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #1e293b;
-    border-radius: 3px;
-  }
-</style>
+<title>Discover People • OnnCampus</title>
+{% endblock %}
 
+{% block content %}
 <div class="app-layout">
     <!-- LEFT SIDEBAR -->
     {% include 'components/sidebar.html' %}
 
-    <!-- MAIN CONTENT -->
+    <!-- PINTEREST DISCOVER MAIN -->
     {% include 'components/discover/main.html' %}
 
     <!-- RIGHT SIDEBAR -->
     {% include 'components/right_sidebar.html' %}
-
-
 </div>
+
+<!-- SIMPLE INTERACTION SCRIPT -->
 <script>
-  let toastTimeout;
-  let activeFollowBtn = null;
-  let activeName = "";
+(function() {
+    let toastTimeout = null;
+    let activeFollowBtn = null;
+    let activeUsername = "";
 
-  // Prefix Search / Filter Functionality
-  function filterCards() {
-    const input = document.getElementById("search-input");
-    const query = input.value.toLowerCase().trim();
-    const clearBtn = document.getElementById("clear-btn");
-    const cards = document.getElementsByClassName("masonry-item");
-    const noResults = document.getElementById("no-results");
-    let visibleCount = 0;
-
-    // Toggle clear button (X) visibility
-    if (query.length > 0) {
-      clearBtn.classList.remove("hidden");
-    } else {
-      clearBtn.classList.add("hidden");
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) return meta.content;
+        const cookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+        return cookie ? cookie.split('=')[1] : '';
     }
 
-    // Loop through profile cards and filter using startsWith
-    for (let i = 0; i < cards.length; i++) {
-      const nameEl = cards[i].querySelector(".card-name");
-      const usernameEl = cards[i].querySelector(".card-username");
+    window.filterPinterestCards = function() {
+        const input = document.getElementById("searchInput");
+        const query = (input ? input.value : "").toLowerCase().trim();
+        const clearBtn = document.getElementById("searchClear");
+        const cards = document.querySelectorAll("#masonryContainer .masonry-item");
+        const noResults = document.getElementById("noResults");
 
-      const nameText = nameEl
-        ? (nameEl.textContent || nameEl.innerText).trim().toLowerCase()
-        : "";
-      const usernameText = usernameEl
-        ? (usernameEl.textContent || usernameEl.innerText).trim().toLowerCase()
-        : "";
+        if (clearBtn) {
+            if (query.length > 0) {
+                clearBtn.classList.add("show");
+            } else {
+                clearBtn.classList.remove("show");
+            }
+        }
 
-      // Remove the `@` symbol for username matching if user types without `@`
-      const cleanUsername = usernameText.startsWith("@")
-        ? usernameText.slice(1)
-        : usernameText;
+        let visibleCount = 0;
 
-      // Split full name into words to match first name or last name starting with query
-      const nameWords = nameText.split(" ");
-      const matchesName = nameWords.some((word) => word.startsWith(query));
+        cards.forEach(card => {
+            const name = (card.getAttribute("data-name") || "").toLowerCase();
+            const username = (card.getAttribute("data-username") || "").toLowerCase();
 
-      // Match username with or without '@' prefix
-      const matchesUsername =
-        usernameText.startsWith(query) || cleanUsername.startsWith(query);
+            if (query === "") {
+                card.style.display = "";
+                visibleCount++;
+            } else {
+                const cleanQuery = query.startsWith("@") ? query.slice(1) : query;
+                const nameWords = name.split(/\s+/);
+                const nameMatch = nameWords.some(w => w.startsWith(cleanQuery));
+                const usernameMatch = username.includes(cleanQuery);
 
-      if (query === "" || matchesName || matchesUsername) {
-        cards[i].style.display = "";
-        visibleCount++;
-      } else {
-        cards[i].style.display = "none";
-      }
+                if (nameMatch || usernameMatch || name.includes(query)) {
+                    card.style.display = "";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            }
+        });
+
+        if (noResults) {
+            if (visibleCount === 0) {
+                noResults.classList.add("show");
+            } else {
+                noResults.classList.remove("show");
+            }
+        }
+    };
+
+    window.clearPinterestSearch = function() {
+        const input = document.getElementById("searchInput");
+        if (input) {
+            input.value = "";
+            input.focus();
+        }
+        window.filterPinterestCards();
+    };
+
+    window.toggleFollow = async function(btn, username) {
+        if (!username) return;
+
+        btn.disabled = true;
+        const icon = btn.querySelector("i");
+        const text = btn.querySelector("span");
+
+        try {
+            const res = await fetch(`/profile/${encodeURIComponent(username)}/follow/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCsrfToken(),
+                    "Content-Type": "application/json"
+                }
+            });
+
+            btn.disabled = false;
+            const data = await res.json();
+
+            if (data.success) {
+                if (data.is_following) {
+                    btn.classList.add("is-following");
+                    if (icon) icon.className = "fas fa-user-check";
+                    if (text) text.textContent = "Following";
+                    activeFollowBtn = btn;
+                    activeUsername = username;
+                    showToast(`You are now following @${username}`);
+                } else {
+                    btn.classList.remove("is-following");
+                    if (icon) icon.className = "fas fa-user-plus";
+                    if (text) text.textContent = "Follow";
+                    activeFollowBtn = null;
+                    activeUsername = "";
+                    hideToast();
+                }
+            }
+        } catch (err) {
+            btn.disabled = false;
+            console.error("Follow toggle failed:", err);
+        }
+    };
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        const msgEl = document.getElementById("toastMessage");
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            hideToast();
+        }, 4000);
     }
 
-    // Toggle "No Results" state
-    if (visibleCount === 0) {
-      noResults.classList.remove("hidden");
-    } else {
-      noResults.classList.add("hidden");
-    }
-  }
+    window.hideToast = function() {
+        const toast = document.getElementById("toast");
+        if (toast) toast.classList.remove("show");
+    };
 
-  function clearSearch() {
-    const input = document.getElementById("search-input");
-    input.value = "";
-    filterCards();
-    input.focus();
-  }
+    window.undoFollow = function() {
+        if (activeFollowBtn && activeUsername) {
+            window.toggleFollow(activeFollowBtn, activeUsername);
+        }
+        window.hideToast();
+    };
 
-  // Follow / Unfollow logic
-  function toggleFollow(btn, name) {
-    const icon = btn.querySelector("i");
-    const text = btn.querySelector("span");
-
-    if (btn.classList.contains("is-following")) {
-      // Unfollow
-      btn.classList.remove(
-        "is-following",
-        "bg-emerald-600",
-        "hover:bg-emerald-500",
-      );
-      btn.classList.add("bg-indigo-600", "hover:bg-indigo-500");
-      icon.className = "fa-solid fa-user-plus text-[8px]";
-      text.textContent = "Follow";
-      hideToast();
-    } else {
-      // Follow / Send Request
-      btn.classList.add(
-        "is-following",
-        "bg-emerald-600",
-        "hover:bg-emerald-500",
-      );
-      btn.classList.remove("bg-indigo-600", "hover:bg-indigo-500");
-      icon.className = "fa-solid fa-user-check text-[8px]";
-      text.textContent = "Following";
-
-      activeFollowBtn = btn;
-      activeName = name;
-      showToast(`Follow request sent to ${name}`);
-    }
-  }
-
-  function showToast(message) {
-    const toast = document.getElementById("toast");
-    const toastMsg = document.getElementById("toast-message");
-
-    toastMsg.textContent = message;
-    toast.classList.remove(
-      "translate-y-20",
-      "opacity-0",
-      "pointer-events-none",
-    );
-
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-      hideToast();
-    }, 4000);
-  }
-
-  function hideToast() {
-    const toast = document.getElementById("toast");
-    toast.classList.add("translate-y-20", "opacity-0", "pointer-events-none");
-  }
-
-  function undoFollow() {
-    if (activeFollowBtn) {
-      toggleFollow(activeFollowBtn, activeName);
-    }
-    hideToast();
-  }
+    document.addEventListener("DOMContentLoaded", function() {
+        window.filterPinterestCards();
+    });
+})();
 </script>
-
 {% endblock %}

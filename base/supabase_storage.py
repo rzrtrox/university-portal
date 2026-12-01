@@ -1,11 +1,17 @@
 import os
+from pathlib import Path
 
 from django.core.files.storage import Storage
 from django.core.files.base import ContentFile
 from dotenv import load_dotenv
 from supabase import create_client
 
-load_dotenv()
+# Always locate and load .env from the project directory
+_env_path = Path(__file__).resolve().parent.parent / ".env"
+if _env_path.exists():
+    load_dotenv(dotenv_path=_env_path)
+else:
+    load_dotenv()
 
 
 class SupabaseStorage(Storage):
@@ -47,6 +53,8 @@ class SupabaseStorage(Storage):
             return False
 
     def url(self, name):
+        if str(name).startswith("http://") or str(name).startswith("https://"):
+            return str(name)
         return (
             f"{os.getenv('SUPABASE_URL')}"
             f"/storage/v1/object/public/{self.bucket}/{name}"

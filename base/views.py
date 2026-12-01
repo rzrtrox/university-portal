@@ -1,5 +1,5 @@
 from django.shortcuts import redirect, render, get_object_or_404
-from .models import Profile, Post, Comment, Story
+from .models import Profile, Post, Comment, Story, Follow
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 # ---------- HELPERS ----------
@@ -8,9 +8,10 @@ from django.utils.timesince import timesince
 from django.utils import timezone
 from datetime import timedelta
 from django.views.decorators.http import require_POST
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, OuterRef, Subquery, IntegerField
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
 import json
-# xqc4FNpGdP3BHlt4
 
 def _profile(user):
     """Return Profile for logged-in user, else None."""
@@ -21,6 +22,10 @@ def _profile(user):
 
 def _avatar(profile):
     """Return avatar URL from whatever field your Profile has."""
+    if not profile:
+        return ""
+    if hasattr(profile, "avatar_url"):
+        return profile.avatar_url
     for attr in ("avatar", "image", "profile_pic", "profile_image"):
         f = getattr(profile, attr, None)
         if f:
@@ -142,15 +147,29 @@ def home(request):
         return redirect("login")
     username = request.user.username
     profile_obj = get_object_or_404(Profile, username__username=username)
-    program = profile_obj.program + " • Semester " + str(profile_obj.semester)
+    program = (profile_obj.program or "Campus") + " • Semester " + str(profile_obj.semester or 1)
 
     category_filter = request.GET.get("category", "").strip()
+
+    # Subqueries for counts: avoid expensive cartesian joins and full table scans
+    likes_sq = (
+        Post.likes.through.objects.filter(post_id=OuterRef("pk"))
+        .values("post_id")
+        .annotate(cnt=Count("id"))
+        .values("cnt")
+    )
+    comments_sq = (
+        Comment.objects.filter(post_id=OuterRef("pk"))
+        .values("post_id")
+        .annotate(cnt=Count("id"))
+        .values("cnt")
+    )
+
     posts_qs = (
         Post.objects.select_related("profile__username")
-        .prefetch_related("likes", "comments")
         .annotate(
-            like_count=Count("likes", distinct=True),
-            comment_count=Count("comments", distinct=True),
+            like_count=Coalesce(Subquery(likes_sq, output_field=IntegerField()), 0),
+            comment_count=Coalesce(Subquery(comments_sq, output_field=IntegerField()), 0),
         )
         .order_by("-created_at")
     )
@@ -158,7 +177,13 @@ def home(request):
         posts_qs = posts_qs.filter(category=category_filter)
 
     liked_post_ids = set(profile_obj.liked_posts.values_list("id", flat=True))
-    for post in posts_qs:
+
+    # Paginate posts (25 per page) to eliminate loading hundreds of posts across the network
+    paginator = Paginator(posts_qs, 25)
+    page_number = request.GET.get("page", 1)
+    posts_page = paginator.get_page(page_number)
+
+    for post in posts_page:
         post.display_time = get_post_time(post.created_at)
 
     # Active 24-hour stories
@@ -208,7 +233,7 @@ def home(request):
             "username": username,
             "profile": profile_obj,
             "program": program,
-            "post": posts_qs,
+            "post": posts_page,
             "liked_post_ids": liked_post_ids,
             "categories": Post.CATEGORY_CHOICES,
             "active_category": category_filter or "all",
@@ -260,10 +285,72 @@ def update_profile(request, username):
 
 
 def discover_people(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
     username = request.user.username
     profile_obj = get_object_or_404(Profile, username__username=username)
-    program = profile_obj.program + " • Semester " + str(profile_obj.semester)
-    return render(request, "discover/index.html",{"username":username,"profile":profile_obj,"program":program})
+    program = (profile_obj.program or "Campus") + " • Semester " + str(profile_obj.semester or 1)
+
+    profiles_qs = (
+        Profile.objects.exclude(id=profile_obj.id)
+        .select_related("username")
+        .annotate(
+            followers_count=Count("followers", distinct=True),
+            posts_count=Count("posts", distinct=True),
+        )
+        .order_by("f_name", "username__first_name", "username__username")
+    )
+
+    following_ids = set(
+        Follow.objects.filter(follower=profile_obj, status="accepted").values_list("following_id", flat=True)
+    )
+
+    profiles_list = list(profiles_qs)
+    for p in profiles_list:
+        p.is_following = p.id in following_ids
+
+    return render(
+        request,
+        "discover/index.html",
+        {
+            "username": username,
+            "profile": profile_obj,
+            "program": program,
+            "profiles_discover": profiles_list,
+            "total_students_count": len(profiles_list),
+        },
+    )
+
+
+@require_POST
+def toggle_follow(request, username):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required"}, status=401)
+
+    follower_profile = get_object_or_404(Profile, username=request.user)
+    target_profile = get_object_or_404(Profile, username__username=username)
+
+    if follower_profile.id == target_profile.id:
+        return JsonResponse({"error": "You cannot follow yourself"}, status=400)
+
+    follow_rel = Follow.objects.filter(follower=follower_profile, following=target_profile).first()
+    if follow_rel:
+        follow_rel.delete()
+        is_following = False
+        message = f"Unfollowed @{username}"
+    else:
+        Follow.objects.create(follower=follower_profile, following=target_profile, status="accepted")
+        is_following = True
+        message = f"Now following @{username}"
+
+    new_count = Follow.objects.filter(following=target_profile).count()
+
+    return JsonResponse({
+        "success": True,
+        "is_following": is_following,
+        "follower_count": new_count,
+        "message": message,
+    })
 
 
 def clubs(request):
@@ -320,9 +407,16 @@ def _serialize_story(story, viewer):
     name = f"{getattr(p, 'f_name', '')} {getattr(p, 'l_name', '')}".strip() or p_username
     is_staff = bool(viewer and hasattr(viewer.username, "is_staff") and viewer.username.is_staff)
     can_del = bool(viewer and (viewer.id == p.id or is_staff))
-    viewed = bool(viewer and story.viewers.filter(id=viewer.id).exists())
-    likes_cnt = story.likes.count()
-    liked = bool(viewer and story.likes.filter(id=viewer.id).exists())
+
+    # In-memory evaluation using prefetched collections (eliminates N+1 database queries)
+    viewer_id = viewer.id if viewer else None
+    all_viewers = story.viewers.all()
+    all_likes = story.likes.all()
+
+    viewed = any(v.id == viewer_id for v in all_viewers) if viewer_id else False
+    likes_cnt = len(all_likes)
+    liked = any(l.id == viewer_id for l in all_likes) if viewer_id else False
+    viewers_count = len(all_viewers)
 
     media_url = ""
     media_type = "image"
@@ -356,7 +450,7 @@ def _serialize_story(story, viewer):
         "caption": story.caption or "",
         "media_url": media_url,
         "media_type": media_type,
-        "viewers_count": story.viewers.count(),
+        "viewers_count": viewers_count,
         "viewed_by_me": viewed,
         "likes_count": likes_cnt,
         "liked_by_me": liked,

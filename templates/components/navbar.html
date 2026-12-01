@@ -77,11 +77,21 @@
 
             <!-- Home -->
 
-            <a href="{% url 'home' %}" class="active">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
 
                 <i class="fas fa-home"></i>
 
                 Home
+
+            </a>
+
+            <!-- Discover People -->
+
+            <a href="/discover/" class="{% if request.resolver_match.url_name == 'discover_people' %}active{% endif %}">
+
+                <i class="fas fa-compass"></i>
+
+                Discover
 
             </a>
 
@@ -123,6 +133,22 @@
             </a>
 
 
+            <!-- Modern Theme Toggle -->
+            <button
+                type="button"
+                class="theme-toggle-btn"
+                id="themeToggleDesktop"
+                aria-label="Toggle theme"
+                title="Toggle light/dark theme"
+            >
+                <div class="theme-toggle-track">
+                    <span class="theme-toggle-thumb">
+                        <i class="fas fa-moon icon-dark"></i>
+                        <i class="fas fa-sun icon-light"></i>
+                    </span>
+                </div>
+            </button>
+
             <!-- Profile -->
 
             <a
@@ -134,7 +160,7 @@
                 {% if user.profile.profile_pic %}
 
                     <img
-                        src="{{ user.profile.profile_pic.url }}"
+                        src="{{ user.profile.avatar_url }}"
                         alt="Avatar"
                         class="avatar"
                     >
@@ -189,6 +215,22 @@
 
             </a>
 
+
+            <!-- Mobile Header Theme Toggle -->
+            <button
+                type="button"
+                class="theme-toggle-btn"
+                id="themeToggleMobileHeader"
+                aria-label="Toggle theme"
+                title="Toggle light/dark theme"
+            >
+                <div class="theme-toggle-track">
+                    <span class="theme-toggle-thumb">
+                        <i class="fas fa-moon icon-dark"></i>
+                        <i class="fas fa-sun icon-light"></i>
+                    </span>
+                </div>
+            </button>
 
             <!-- Hamburger -->
 
@@ -253,7 +295,7 @@
 
             <a
                 href="{% url 'home' %}"
-                class="active"
+                class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"
             >
 
                 <i class="fas fa-home"></i>
@@ -261,6 +303,40 @@
                 Home
 
             </a>
+
+            <!-- Discover -->
+
+            <a
+                href="/discover/"
+                class="{% if request.resolver_match.url_name == 'discover_people' %}active{% endif %}"
+            >
+
+                <i class="fas fa-compass"></i>
+
+                Discover People
+
+            </a>
+
+            <!-- Theme Toggle in Mobile Menu -->
+            <div class="mobile-theme-row">
+                <div class="mobile-theme-info">
+                    <i class="fas fa-circle-half-stroke"></i>
+                    <span>Appearance</span>
+                </div>
+                <button
+                    type="button"
+                    class="theme-toggle-btn"
+                    id="themeToggleMobile"
+                    aria-label="Toggle theme"
+                >
+                    <div class="theme-toggle-track">
+                        <span class="theme-toggle-thumb">
+                            <i class="fas fa-moon icon-dark"></i>
+                            <i class="fas fa-sun icon-light"></i>
+                        </span>
+                    </div>
+                </button>
+            </div>
 
 
             <!-- Clubs -->
@@ -310,7 +386,7 @@
                 {% if user.profile.profile_pic %}
 
                     <img
-                        src="{{ user.profile.profile_pic.url }}"
+                        src="{{ user.profile.avatar_url }}"
                         alt="Avatar"
                         class="avatar"
                     >
@@ -575,6 +651,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
+
+    /* =========================================
+       THEME TOGGLE CONTROLLER
+    ========================================= */
+    function initThemeToggle(btnId) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            if (document.body) document.body.setAttribute('data-theme', next);
+            try {
+                localStorage.setItem('cc-theme', next);
+            } catch (err) {}
+            window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+        });
+    }
+    initThemeToggle('themeToggleDesktop');
+    initThemeToggle('themeToggleMobileHeader');
+    initThemeToggle('themeToggleMobile');
 
     /* =========================================
        ESC KEY
